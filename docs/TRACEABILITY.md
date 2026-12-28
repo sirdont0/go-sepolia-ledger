@@ -1,6 +1,6 @@
 # Трассировка требований R/S/I → реализация → проверки
 
-Область: учебный Sepolia Ledger v1.0, только третье задание. Источник идентификаторов — [FINAL_SPEC.md](../FINAL_SPEC.md), §§1, 4.3, 8.1. Цифровые критерии T01–T42, статусы и фактические результаты находятся в [VERIFICATION.md](VERIFICATION.md). Матрица ниже фиксирует покрытие и ограничения, а не утверждает, что все проверки прошли или что продукт сертифицирован. Ссылки на код относятся к текущему локальному дереву. T40–T42 требуют внешнего кошелька и реальной финальности; synthetic fixture их не заменяет.
+Область: учебный Sepolia Ledger v1.0, только третье задание. Источник идентификаторов — [FINAL_SPEC.md](../FINAL_SPEC.md), §§1, 4.3, 8.1. Цифровые критерии T01–T45, статусы и фактические результаты находятся в [VERIFICATION.md](VERIFICATION.md). Матрица ниже фиксирует покрытие и ограничения, а не утверждает, что все проверки прошли или что продукт сертифицирован. Ссылки на код относятся к текущему локальному дереву. [Живой прогон](SEPOLIA_LIVE_RESULTS.md) подтвердил оба перевода, replay и рестарт. Полная повторная сверка диапазона остановилась на временной недоступности RPC.
 
 ## R — бизнес-требования
 
@@ -8,15 +8,15 @@
 |---|---|---|
 | R01 | `internal/config/config.go`, `internal/domain/address.go`, `internal/chain/verify.go` (identity), 001 scanner_state | T02, T16, T20, T27; сеть и пассивный адрес неизменяемы для журнала. |
 | R02 | `internal/httpapi/server.go` (handleActivateOrder), `internal/chain/verify.go` LatestHeader, 001 orders_one_active_idx, 005 activate_order | T07, T12, T28–T30, T32, T43; ровно 10^16 Wei, один active, activation anchor согласован обоими RPC на выбранной высоте. |
-| R03 | 005 apply_block, `internal/audit/pipeline_test.go`, `recovery_test.go` | T07, T10–T13, T34, T40; синтетическое зачисление подтверждено, реальное ожидает T40. |
-| R04 | 005 apply_block (NO_ACTIVE_ORDER), `recovery_test.go` | T07, T10–T11, T34, T41; синтетическое подтверждено, реальное ожидает T41. |
+| R03 | 005 apply_block, `internal/audit/pipeline_test.go`, `recovery_test.go` | T07, T10–T13, T34, T40; зачисление подтверждено на фикстурах и на Sepolia. |
+| R04 | 005 apply_block (NO_ACTIVE_ORDER), `recovery_test.go` | T07, T10–T11, T34, T41; зачисление подтверждено на фикстурах и на Sepolia. |
 | R05 | 005 apply_block/activate_order, unique keys 001, scanner restart/replay | T08–T09, T12–T15, T25–T27, T34; post-COMMIT ACK loss моделируется harness, termination COMMIT проверен на БД. |
 | R06 | `internal/chain/verify.go`: discoverCandidates/successfulCandidates/validateBlockReceipts/ensureReceiverHasNoCode | T17–T20; top-level only, ERC-20/internal transfers вне scope. |
 | R07 | 005 apply_block, 006–007 read_deposit_page, `internal/httpapi/web/app.js` | T17–T19, T28, T31–T32, T42; explorer фиксирован, хеш не принимается от API-клиента. |
 | R08 | `internal/httpapi/web/`, read_snapshot, read_deposit_page | T03, T15, T31–T32; история поручений ограничена последними 50, депозитная keyset pagination. |
-| R09 | scanner.initializeOrVerify/Run, 005 apply_block, 009–010 extended reconciliation, API methods | T08, T24–T28, T34, T42, T44–T45; реальный непустой журнал после рестарта ещё не доказан. |
-| R10 | [README.md](../README.md) (внешний кошелёк), сервис не отправляет ETH | T40–T42 BLOCKED до двух реальных переводов. |
-| R11 | README, FINAL_SPEC, RESEARCH, VERIFICATION, Makefile, scripts, эта матрица | T37–T39; проект не опубликован и не имеет независимого регуляторного заключения. |
+| R09 | scanner.initializeOrVerify/Run, 005 apply_block, 009–010 extended reconciliation, API methods | T08, T24–T28, T34, T42, T44–T45; оба реальных депозита сохранены после рестарта. |
+| R10 | [README.md](../README.md) (внешний кошелёк), сервис не отправляет ETH | Два перевода выполнены внешним тестовым кошельком. |
+| R11 | README, FINAL_SPEC, RESEARCH, VERIFICATION, Makefile, scripts, эта матрица | T37–T39; проект опубликован в приватном репозитории, независимое регуляторное заключение отсутствует. |
 | R12 | `internal/scanner/service.go`, 005 apply_block, 001 latch_integrity_failure | T09, T19, T21, T23–T27, T33, T36; недоступность halt persistence отражается ошибкой, DBA/катастрофический консенсус вне гарантий. |
 
 ## S — безопасность

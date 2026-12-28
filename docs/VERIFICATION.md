@@ -50,7 +50,7 @@
 - **T39:** добавлена [полная таблица R01–R12, S01–S18, I01–I15](TRACEABILITY.md) (45 уникальных ID), с реализацией, тестами и остаточными ограничениями. Один read-only review agent завершил статический просмотр Go-кода и миграций 001–007 и сообщил о 4 HIGH / 2 MEDIUM замечаниях. Актуальная реализация содержит соответствующие process readiness/HALT guards, SQL lock fix, immutable evidence readback, finalized-prefix preflight, детерминированную reason classification и расширенную reconciliation (Go + migrations 008–010); регрессии перечислены в тестах scanner/PostgreSQL. Этот review не является внешним аудитом.
 - Повтор browser на неизменённом production Go/SQL коде: первый запуск прошёл live/browser части, но расширение тестового harness не нашло путь к backup.sh после перехода в .tools. Повтор остановился на внешней недоступности RPC-A (identity check); операторский backup smoke перенесён в независимый детерминированный DB-only тест. Ранее успешно завершённый live/browser audit после 007 сохраняет доказательную силу для неизменённой production реализации. Реальные депозиты T40–T42 не выполнены.
 
-## Трассировка T01–T42
+## Трассировка T01–T45
 
 Обозначения: **PASS** — выполнен указанный сценарий и наблюдаем результат; **PARTIAL** — часть заявленного расширенного сценария подтверждена, остаток не доказан; **OPEN** — отдельная проверка отсутствует; **BLOCKED** — требуется внешнее действие владельца тестового кошелька. Команды: U = `make test-local` (включает unit, race, fuzz), DB = `make test-postgres` (также в U), E = `make test-audit` (также в U), C = `make check`, L = read-only `rpc-smoke`, B = `make test-browser`. Таблица актуализирована на 28 декабря.
 
@@ -95,16 +95,16 @@
 | T37 | PASS | C/B: build, bootstrap, healthy, nonroot/read-only/cap_drop ALL, loopback only, закрытый DB port; DB grants. |
 | T38 | PASS | C exit 0: source + binary Govulncheck 0, staticcheck/gosec/gitleaks/Trivy/SBOM и остальные gates. Исправлен PATH Go launcher в module-off probe. |
 | T39 | PARTIAL | R/S/I mapping 45/45, завершённый read-only agent review и evidence manifest; независимая внешняя экспертиза и production controls не подтверждены. |
-| T40 | BLOCKED | E/DB: синтетическая 0.01 ETH зачислена; реальный перевод с собственного тестового кошелька отсутствует. |
-| T41 | BLOCKED | E/DB: синтетическая 0.02 ETH зачислена без поручения; реальный перевод отсутствует. |
-| T42 | BLOCKED | E/B: restart/replay/сверка подтверждены на fixtures и пустом live range; реальных двух зачислений и tx provenance нет. |
+| T40 | PASS | Sepolia: 0.01 ETH зачислен клиенту, поручение закрыто. |
+| T41 | PASS | Sepolia: 0.02 ETH без нового поручения зачислен в нераспознанные, клиентский остаток прежний. |
+| T42 | PARTIAL | Сверка трёх блоков сценария, replay, рестарт и reconcile прошли. Полный verify-chain после двух поступлений дважды прервался на временной недоступности dRPC. |
 | T43 | PASS | E: activation latest head выбирается по max(provider heights), затем numbered header повторно подтверждается обоими RPC; disagreement, changed latest sample и lagging second RPC блокируют активацию. Fixture RPC regression. |
 | T44 | PASS | U/E: медленный header preflight дольше reconciliation interval; scanner выполняет reconciliation внутри catch-up, не сбрасывает preflight и доходит до READY без повторного полного прохода. |
 | T45 | PASS | DB: migrations 009–010 обнаруживают tampering с activation provider anchor, ORDER_ACTIVATED metadata (включая malformed `observedAt`) и LEDGER_INITIALIZED anchor event; проверены least-privilege grants для wrapper/helper функций. |
 
-## Последний обязательный ручной этап
+## Демонстрация на Sepolia
 
-Владелец должен подготовить собственный пассивный адрес и отдельный тестовый sender с 0.03 Sepolia ETH плюс комиссии. Далее выполнить последовательность README: `make setup RECEIVER=...`, `make run`, активировать поручение, отправить 0.01 ETH, дождаться finalized; затем отправить 0.02 ETH без активации, сверить оба хеша, остатки и порядок проводок; `make verify-chain`, `make reconcile`, restart и повторить проверки. Не передавать ключи сервису. Синтетическая фикстура и блок без кандидатов не заменяют данный этап. Полное соответствие расширенному FINAL_SPEC и промышленная готовность не заявляются.
+Два поступления, перевод на другой адрес, повтор блоков и перезапуск описаны в [результатах прогона](SEPOLIA_LIVE_RESULTS.md). Текущая матрица: 43 PASS, 2 PARTIAL (T39, T42).
 
 ## Дополнительная проверка — 28 декабря 2026 г.
 
