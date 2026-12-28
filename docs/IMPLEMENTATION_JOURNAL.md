@@ -112,7 +112,7 @@
 5. Повторное применение двух блоков на изолированной копии PostgreSQL вернуло `replay`; snapshot, postings, order, cursor и audit count не изменились.
 6. После перезапуска приложение вернулось в `READY`; API сохранил те же transaction hashes, закрытое поручение и остатки. `make reconcile` подтвердил два депозита, две проводки и нулевые mismatch counters.
 
-**Ограничение приёмки.** Две попытки полного `make verify-chain` прервались из-за временной недоступности заголовков dRPC. Целевая повторная проверка блоков сценария прошла; поэтому T42 отмечен как PARTIAL, а не как полный PASS. Подробные hashes, receipts и суммы — в [`SEPOLIA_LIVE_RESULTS.md`](SEPOLIA_LIVE_RESULTS.md).
+**Ограничение приёмки.** Три попытки полного `make verify-chain` прервались из-за недоступности исторических заголовков `rpc-b` (последняя — блок `12427443`). `rpc-smoke` при этом подтвердил текущий finalized-блок `12430773`, а целевая повторная проверка трёх блоков сценария прошла; поэтому T42 остаётся PARTIAL, а не полный PASS. На момент финальной проверки scanner был `DEGRADED`, но `reconcile` подтвердил оба депозита/проводки и нулевые mismatch counters; cursor и БД вручную не менялись. Подробные hashes, receipts и суммы — в [`SEPOLIA_LIVE_RESULTS.md`](SEPOLIA_LIVE_RESULTS.md).
 
 ## Этап 8. GitHub-доставка и документация
 
@@ -127,5 +127,5 @@
 ## Что ещё не заявляется
 
 - Внешняя независимая экспертиза и production security controls не выполнены (T39 — PARTIAL).
-- Полный повторный `verify-chain` диапазона после двух live deposits не завершился из-за временной недоступности dRPC; targeted verification, replay, restart и reconciliation прошли (T42 — PARTIAL).
+- Полный повторный `verify-chain` диапазона после live deposits не завершился из-за недоступности исторических заголовков `rpc-b`; targeted verification, replay, restart и reconciliation прошли (T42 — PARTIAL). На последнем runtime snapshot scanner был `DEGRADED`, но финансовый журнал прошёл reconciliation.
 - Проект не является production custody/depository, не реализует mainnet, ERC-20, internal transfers, gas accounting, withdrawals, automatic reorg rollback, MPC/HSM, KYC или независимую consensus/light-client verification.

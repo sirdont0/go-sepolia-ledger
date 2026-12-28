@@ -11,7 +11,8 @@
 - **Стресс и soak — PASS.** `LEDGER_AUDIT_STRESS_BLOCKS=2000 make test-audit`: 2 000 блоков / 16 000 депозитов. `LEDGER_AUDIT_SOAK_SECONDS=180 make test-soak`: 180 секунд, 180 дополнительных блоков / 1 440 депозитов и 6 outage/recovery циклов.
 - **Recovery и operator backup — PASS.** Проверены `pg_dump`/`pg_restore`, продолжение scanner от восстановленного cursor, snapshot/reconciliation equality, SHA-256 sidecar и негативные сценарии.
 - **Live Sepolia — T40/T41 PASS.** `0.01 ETH` зачислен клиенту, `0.02 ETH` без нового поручения — в нераспознанные, `1 Wei` на другой адрес не создал депозит. Replay, restart и reconciliation прошли; точные hashes и блоки — в [SEPOLIA_LIVE_RESULTS.md](SEPOLIA_LIVE_RESULTS.md).
-- **T42 — PARTIAL.** Целевая проверка трёх блоков сценария, replay, restart и reconciliation прошли. Две попытки полного `make verify-chain` прервались на недоступности заголовков dRPC; полный повторный проход по диапазону не заявляется как PASS.
+- **T42 — PARTIAL.** Целевая проверка трёх блоков сценария, replay, restart и reconciliation прошли. Три попытки полного `make verify-chain` прервались на недоступности исторических заголовков `rpc-b` (последняя — блок `12427443`); полный повторный проход по диапазону не заявляется как PASS.
+- **Последующий runtime snapshot.** `rpc-smoke` прошёл на текущем finalized-блоке `12430773`, но полный `verify-chain` остановился на `12427443` из-за `rpc-b`. Запущенный scanner оставался `DEGRADED`, `/readyz` — HTTP 503, cursor — `12427461`, `integrityError=null`. Независимый `reconcile` подтвердил 2 депозита / 2 проводки (`0.01 ETH` client, `0.02 ETH` unrecognized) и нулевые mismatch counters. Cursor и БД не сбрасывались.
 
 ## Локальные артефакты
 
@@ -104,7 +105,7 @@
 | T39 | PARTIAL | R/S/I mapping 45/45, завершённый read-only agent review и evidence manifest; независимая внешняя экспертиза и production controls не подтверждены. |
 | T40 | PASS | Sepolia: 0.01 ETH зачислен клиенту, поручение закрыто. |
 | T41 | PASS | Sepolia: 0.02 ETH без нового поручения зачислен в нераспознанные, клиентский остаток прежний. |
-| T42 | PARTIAL | Сверка трёх блоков сценария, replay, рестарт и reconcile прошли. Полный verify-chain после двух поступлений дважды прервался на временной недоступности dRPC. |
+| T42 | PARTIAL | Сверка трёх блоков сценария, replay, рестарт и reconcile прошли. Три попытки полного verify-chain после поступлений прервались на недоступности исторических заголовков rpc-b; последняя — блок 12427443. |
 | T43 | PASS | E: activation latest head выбирается по max(provider heights), затем numbered header повторно подтверждается обоими RPC; disagreement, changed latest sample и lagging second RPC блокируют активацию. Fixture RPC regression. |
 | T44 | PASS | U/E: медленный header preflight дольше reconciliation interval; scanner выполняет reconciliation внутри catch-up, не сбрасывает preflight и доходит до READY без повторного полного прохода. |
 | T45 | PASS | DB: migrations 009–010 обнаруживают tampering с activation provider anchor, ORDER_ACTIVATED metadata (включая malformed `observedAt`) и LEDGER_INITIALIZED anchor event; проверены least-privilege grants для wrapper/helper функций. |
