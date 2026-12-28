@@ -1,8 +1,20 @@
-# Sepolia Ledger
+# Go Sepolia Ledger
+
+[![CI](https://github.com/sirdont0/go-sepolia-ledger/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/sirdont0/go-sepolia-ledger/actions/workflows/ci.yml)
 
 Учебный Go-сервис, который самостоятельно обнаруживает успешные входящие переводы нативного ETH в Ethereum Sepolia и отражает их в двух учётных счетах. Проект реализует только вариант 3 исходного тестового задания.
 
 > **Статус:** учебный MVP. Два обязательных перевода выполнены в Sepolia. Это не production custody-система, не криптодепозитарий и не сертифицированное средство защиты.
+
+## Обзор модуля
+
+| Раздел | Как начать |
+| --- | --- |
+| Запуск | `make setup RECEIVER=0x…`, затем `make run` |
+| Проверка | `make verify` без live-переводов и RPC-ключей |
+| Документация | [Спецификация](FINAL_SPEC.md) · [Указатель](docs/README.md) |
+
+**Модули:** [Go Authorization](https://github.com/sirdont0/go-authorization) · [Go MPC Signing](https://github.com/sirdont0/go-mpc-signing) · Go Sepolia Ledger
 
 ## Результат задания
 

@@ -29,6 +29,9 @@ race:
 vet:
 	GOTOOLCHAIN=go1.27.5 $(GO) vet ./...
 
+.PHONY: verify
+verify: check
+
 check: test-local
 	./scripts/security.sh
 
