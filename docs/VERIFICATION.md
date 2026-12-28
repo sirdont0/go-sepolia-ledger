@@ -4,15 +4,15 @@
 
 ## Итоговый статус
 
-**Итоговая матрица: 43 PASS / 2 PARTIAL / 0 BLOCKED.** PARTIAL остаются только T39 (нет внешней независимой экспертизы и подтверждённых production controls) и T42 (полный повторный `verify-chain` диапазона после live-переводов прервался на временной недоступности dRPC). Обязательные live-сценарии T40 и T41 выполнены.
+**Итоговая матрица: 44 PASS / 1 PARTIAL / 0 BLOCKED.** Единственный PARTIAL — T39: нет внешней независимой экспертизы и подтверждённых production controls. T42 переведён в PASS после полной проверки сохранённого диапазона из 4 319 finalized-блоков. Обязательные live-сценарии T40 и T41 выполнены.
 
-- **`make check` — PASS, exit 0.** Свежий повтор 28 декабря в 18:43 прошёл полностью: 2 328 475 fuzz executions за 5 с; synthetic E2E — 1 000 блоков / 8 000 депозитов и 6 084 согласованных snapshot за 20.083 с; PostgreSQL fault injection, recovery, operator backup/restore, Staticcheck, Gosec, Gitleaks, Govulncheck source + binaries, Trivy filesystem/image, Docker build и SBOM.
+- **`make check` — PASS, exit 0 (28 декабря, 21:11).** 2 402 722 fuzz executions за 5 с; synthetic E2E — 1 000 блоков / 8 000 депозитов, 5 963 согласованных snapshot за 19.279 с; PostgreSQL fault injection (8 mutation points, pre-COMMIT rollback, 14 missing/null evidence cases и termination backend во время COMMIT), recovery, operator backup/restore, Staticcheck, Gosec, Gitleaks, Govulncheck source + binaries, Trivy filesystem/image, Docker build и SBOM. Дополнительно свежие `go test -count=1` и `go test -race -count=1` для `cmd/ledgerctl` и `internal/config` — PASS.
 - **`make test-browser` — PASS на последнем полностью завершённом прогоне.** Проверены активация, restart, viewport `390×844`, exact Wei, pagination, hostile fixture/XSS-safe rendering, stale-heartbeat gate и отсутствие console errors/warnings. Более поздний повтор после live-demo не дошёл до браузерных assertions: bootstrap остановился на недоступности публичного RPC-A при проверке identity. Это внешний сбой RPC, а не успешный повтор; предыдущий полный browser PASS сохраняется. Команда отдельно зависит от публичных RPC и не входит в `make check`.
 - **Стресс и soak — PASS.** `LEDGER_AUDIT_STRESS_BLOCKS=2000 make test-audit`: 2 000 блоков / 16 000 депозитов. `LEDGER_AUDIT_SOAK_SECONDS=180 make test-soak`: 180 секунд, 180 дополнительных блоков / 1 440 депозитов и 6 outage/recovery циклов.
 - **Recovery и operator backup — PASS.** Проверены `pg_dump`/`pg_restore`, продолжение scanner от восстановленного cursor, snapshot/reconciliation equality, SHA-256 sidecar и негативные сценарии.
 - **Live Sepolia — T40/T41 PASS.** `0.01 ETH` зачислен клиенту, `0.02 ETH` без нового поручения — в нераспознанные, `1 Wei` на другой адрес не создал депозит. Replay, restart и reconciliation прошли; точные hashes и блоки — в [SEPOLIA_LIVE_RESULTS.md](SEPOLIA_LIVE_RESULTS.md).
-- **T42 — PARTIAL.** Целевая проверка трёх блоков сценария, replay, restart и reconciliation прошли. Три попытки полного `make verify-chain` прервались на недоступности исторических заголовков `rpc-b` (последняя — блок `12427443`); полный повторный проход по диапазону не заявляется как PASS.
-- **Последующий runtime snapshot.** `rpc-smoke` прошёл на текущем finalized-блоке `12430773`, но полный `verify-chain` остановился на `12427443` из-за `rpc-b`. Запущенный scanner оставался `DEGRADED`, `/readyz` — HTTP 503, cursor — `12427461`, `integrityError=null`. Независимый `reconcile` подтвердил 2 депозита / 2 проводки (`0.01 ETH` client, `0.02 ETH` unrecognized) и нулевые mismatch counters. Cursor и БД не сбрасывались.
+- **T42 — PASS.** Повторный `docker compose exec -T ledger /app/ledgerctl verify-chain` завершился с exit 0: `verified 4319/4319 blocks through 12431449`, anchor `12427130`, cursor snapshot `12431449`. RPC-B переключён с временно недоступного для исторических заголовков dRPC на Tenderly Sepolia; проверка использует ограниченную параллельность 4 RPC-блоков, но проверяет parent chain и сохранённые PostgreSQL evidence строго по возрастанию высоты.
+- **Runtime после восстановления — PASS.** `rpc-smoke` подтвердил chain ID `11155111`, finalized height `12431505`, 271 транзакцию и проверенные receipts. Scanner — `READY`, cursor `12431505`, `integrityError=null`; `/healthz` и `/readyz` — HTTP 200. `make reconcile` подтвердил 2 депозита / 2 проводки, активы `0.03 ETH` (`0.01 ETH` client + `0.02 ETH` unrecognized), все mismatch counters равны нулю. Курсор и финансовые записи вручную не сбрасывались и не редактировались.
 
 ## Локальные артефакты
 
@@ -105,14 +105,14 @@
 | T39 | PARTIAL | R/S/I mapping 45/45, завершённый read-only agent review и evidence manifest; независимая внешняя экспертиза и production controls не подтверждены. |
 | T40 | PASS | Sepolia: 0.01 ETH зачислен клиенту, поручение закрыто. |
 | T41 | PASS | Sepolia: 0.02 ETH без нового поручения зачислен в нераспознанные, клиентский остаток прежний. |
-| T42 | PARTIAL | Сверка трёх блоков сценария, replay, рестарт и reconcile прошли. Три попытки полного verify-chain после поступлений прервались на недоступности исторических заголовков rpc-b; последняя — блок 12427443. |
+| T42 | PASS | Полный `verify-chain`: 4 319/4 319 finalized-блоков от anchor 12427130 до cursor snapshot 12431449; последующие `rpc-smoke` на 12431505, scanner READY и reconcile также PASS. |
 | T43 | PASS | E: activation latest head выбирается по max(provider heights), затем numbered header повторно подтверждается обоими RPC; disagreement, changed latest sample и lagging second RPC блокируют активацию. Fixture RPC regression. |
 | T44 | PASS | U/E: медленный header preflight дольше reconciliation interval; scanner выполняет reconciliation внутри catch-up, не сбрасывает preflight и доходит до READY без повторного полного прохода. |
 | T45 | PASS | DB: migrations 009–010 обнаруживают tampering с activation provider anchor, ORDER_ACTIVATED metadata (включая malformed `observedAt`) и LEDGER_INITIALIZED anchor event; проверены least-privilege grants для wrapper/helper функций. |
 
 ## Демонстрация на Sepolia
 
-Два поступления, перевод на другой адрес, повтор блоков и перезапуск описаны в [результатах прогона](SEPOLIA_LIVE_RESULTS.md). Текущая матрица: 43 PASS, 2 PARTIAL (T39, T42).
+Два поступления, перевод на другой адрес, повтор блоков, перезапуск и восстановление полной chain verification описаны в [результатах прогона](SEPOLIA_LIVE_RESULTS.md). Текущая матрица: 44 PASS, 1 PARTIAL (T39).
 
 ## Дополнительная проверка — 28 декабря 2026 г.
 
@@ -128,4 +128,12 @@
 - `make test-browser` — PASS, exit 0: изолированный Compose на свежей временной базе; READY; browser activation при 390×844; сохранение order ID после restart; hostile fixture/XSS escaping, exact Wei, fixed explorer URL, pagination и stale-heartbeat gate; 0 console errors/warnings. Live read-only RPC: `anchor=cursor=12426734`, новых finalized blocks нет; независимый reconcile вернул нулевые invariant mismatches.
 - `LEDGER_AUDIT_SOAK_SECONDS=180 make test-soak` — PASS, exit 0: 180 дополнительных блоков / 1 440 депозитов, 6 outage/recovery циклов, 3m01.64s; heap baseline/peak 14 145 000 / 14 336 128 bytes, goroutines baseline/peak 26/27, PostgreSQL connections scanner/API максимум 2/3.
 - После добавления migration 010 повторный `./scripts/test-postgres.sh integration` — PASS, exit 0; миграции 001–010 применены последовательно, backup/isolated restore и сравнение snapshot/reconciliation также PASS.
-- На момент этого промежуточного checkpoint реальные Sepolia-переводы ещё не отправлялись. Тогда T40–T42 были BLOCKED; позже два перевода, provenance, replay, restart и reconciliation выполнены и отражены в T40–T42 и [SEPOLIA_LIVE_RESULTS.md](SEPOLIA_LIVE_RESULTS.md). T39 остаётся PARTIAL: внутренний read-only review agent выполнен, но внешняя независимая экспертиза и production controls не подтверждены. Исторический статус 41 PASS / 1 PARTIAL / 3 BLOCKED superseded итоговой матрицей 43 PASS / 2 PARTIAL / 0 BLOCKED.
+- На момент этого промежуточного checkpoint реальные Sepolia-переводы ещё не отправлялись. Тогда T40–T42 были BLOCKED; позже два перевода, provenance, replay, restart и reconciliation выполнены. Исторический статус 41 PASS / 1 PARTIAL / 3 BLOCKED был superseded статусом 43 PASS / 2 PARTIAL / 0 BLOCKED до восстановления RPC, а текущий статус после закрытия T42 — 44 PASS / 1 PARTIAL / 0 BLOCKED.
+
+## Восстановление RPC-B и полная историческая проверка — 28 декабря 2026 г.
+
+- Причина прежних остановок `verify-chain` — временная недоступность исторических заголовков через dRPC. Secondary endpoint заменён на `https://sepolia.gateway.tenderly.co`; PublicNode остаётся RPC-A. dRPC сохранён в allowlist как допустимая альтернативная конфигурация.
+- Для read-only `verify-chain` добавлена ограниченная параллельная загрузка до четырёх блоков. Результаты обрабатываются строго по высоте: проверяются номер, parent hash и полное сохранённое block/deposit evidence. Регрессии покрывают out-of-order RPC responses, детерминированную остановку на первой ошибке, неверную высоту, разрыв parent chain и пустой диапазон.
+- Полный повторный запуск `docker compose exec -T ledger /app/ledgerctl verify-chain` завершился с exit 0: `4319/4319`, anchor `12427130`, проверенный cursor snapshot `12431449`.
+- После проверки `rpc-smoke` завершился с exit 0 на finalized height `12431505` (`271` транзакция, receipts verified). Scanner продолжил catch-up и вернулся в `READY`; финальный snapshot: cursor `12431505`, `integrityError=null`, `/healthz=200`, `/readyz=200`. Во время catch-up readiness временно закрывается, пока finalized head не догнан; после продвижения cursor gate снова открылся.
+- Повторный `make reconcile` завершился успешно: 2 deposits, 2 postings, `assetWei=30000000000000000`, `clientWei=10000000000000000`, `unrecognizedWei=20000000000000000`; orphan/missing postings, broken block links, unverified blocks и все identity/order/audit/evidence mismatch counters равны нулю.

@@ -149,6 +149,8 @@ Interfaces конкретизируются в Go с context.Context, immutable/
 - https://ethereum-sepolia-rpc.publicnode.com
 - https://sepolia.drpc.org
 
+**Текущая эксплуатационная конфигурация после восстановления 28.12.2026:** RPC-A — PublicNode (`https://ethereum-sepolia-rpc.publicnode.com`), RPC-B — Tenderly Sepolia (`https://sepolia.gateway.tenderly.co`). dRPC остаётся допустимым allowlisted endpoint, но больше не используется по умолчанию: на историческом диапазоне он временно не возвращал отдельные заголовки, из-за чего полный `verify-chain` не мог завершиться. Полная проверка после переключения RPC-B прошла для 4 319 сохранённых finalized-блоков.
+
 Оба вернули chain ID 0xaa36a7, genesis hash 0x25a5cc106eea7138acab33231d7160d69cb777ee0c2c553fcddf5138993e6dd9 и один finalized block 12357385:
 - hash: 0xfcb93beb57a9ad7160e0ccfc0bd757e22a11ea22b216320dfdfe22ca2534e968
 - transactionsRoot: 0x67943d73e4902f312509f2f875d5112b003da6094f6c49ca69c7fd9b2d442eac

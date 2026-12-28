@@ -21,8 +21,20 @@ func TestLoadValidConfiguration(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Receiver.String() != "0x0000000000000000000000000000000000000001" || cfg.ListenAddr != "127.0.0.1:8080" {
+	if cfg.Receiver.String() != "0x0000000000000000000000000000000000000001" || cfg.ListenAddr != "127.0.0.1:8080" || cfg.RPCURLB != "https://sepolia.gateway.tenderly.co" {
 		t.Fatalf("unexpected config: %#v", cfg)
+	}
+}
+
+func TestLoadAcceptsAllowlistedSecondaryRPCProviders(t *testing.T) {
+	for _, endpoint := range []string{"https://sepolia.gateway.tenderly.co", "https://sepolia.drpc.org"} {
+		t.Run(endpoint, func(t *testing.T) {
+			setRequiredEnv(t)
+			t.Setenv("LEDGER_RPC_URL_B", endpoint)
+			if _, err := Load(); err != nil {
+				t.Fatalf("allowlisted secondary RPC rejected: %v", err)
+			}
+		})
 	}
 }
 

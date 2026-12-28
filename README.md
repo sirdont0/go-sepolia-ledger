@@ -72,7 +72,7 @@ make restore-test BACKUP=backups/имя.dump
 ```mermaid
 flowchart TD
     A[PublicNode RPC] --> C[Проверка chain identity и headers]
-    B[dRPC] --> C
+    B[Tenderly Sepolia RPC] --> C
     C --> D[Последовательный finalized scanner]
     D --> E[Проверка transaction и receipt roots]
     E --> F[PostgreSQL: атомарный apply_block]

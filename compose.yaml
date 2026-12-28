@@ -1,7 +1,7 @@
 x-ledger-runtime-environment: &ledger_runtime_environment
   LEDGER_RECEIVER: ${LEDGER_RECEIVER:?Run make setup RECEIVER=0x...}
   LEDGER_RPC_URL_A: ${LEDGER_RPC_URL_A:-https://ethereum-sepolia-rpc.publicnode.com}
-  LEDGER_RPC_URL_B: ${LEDGER_RPC_URL_B:-https://sepolia.drpc.org}
+  LEDGER_RPC_URL_B: ${LEDGER_RPC_URL_B:-https://sepolia.gateway.tenderly.co}
   LEDGER_LISTEN_ADDR: 0.0.0.0:8080
   LEDGER_CONTAINER_MODE: "true"
   LEDGER_POLL_INTERVAL: ${LEDGER_POLL_INTERVAL:-10s}

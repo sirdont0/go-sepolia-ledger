@@ -14,7 +14,7 @@ import (
 
 const (
 	DefaultRPCURLA = "https://ethereum-sepolia-rpc.publicnode.com"
-	DefaultRPCURLB = "https://sepolia.drpc.org"
+	DefaultRPCURLB = "https://sepolia.gateway.tenderly.co"
 )
 
 type Config struct {
@@ -91,7 +91,7 @@ func validateRPCURL(raw string) error {
 		return errors.New("must be an allowlisted HTTPS endpoint without credentials or custom path")
 	}
 	switch u.Hostname() {
-	case "ethereum-sepolia-rpc.publicnode.com", "sepolia.drpc.org":
+	case "ethereum-sepolia-rpc.publicnode.com", "sepolia.drpc.org", "sepolia.gateway.tenderly.co":
 		if u.Port() != "" && u.Port() != "443" {
 			return errors.New("non-standard RPC port is not allowed")
 		}

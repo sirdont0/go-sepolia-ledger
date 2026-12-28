@@ -6,7 +6,7 @@
 
 **Репозиторий:** [`sirdont0/sepolia-ledger`](https://github.com/sirdont0/sepolia-ledger), private.
 
-**Итог:** 43 PASS / 2 PARTIAL / 0 BLOCKED по матрице T01–T45. Частичные пункты — T39 (внешняя экспертиза) и T42 (полный повторный `verify-chain` после live-переводов).
+**Итог:** 44 PASS / 1 PARTIAL / 0 BLOCKED по матрице T01–T45. Единственный частичный пункт — T39: внешняя независимая экспертиза и production controls не проводились.
 
 ## Цель и результат
 
@@ -20,7 +20,7 @@ Go-сервис самостоятельно обнаруживает успеш
 |---|---|---|
 | Одна сеть Sepolia, один актив — native ETH | Chain ID `11155111`, native ETH only | `SPEC.md`, `FINAL_SPEC.md` |
 | Собственный адрес для приёма | Отдельный пассивный Receiver | [Live results](SEPOLIA_LIVE_RESULTS.md) |
-| Автоматическое обнаружение через RPC; hash появляется после обнаружения | Последовательный finalized scanner через два RPC; ручной ввод hash отсутствует | T16–T25, T40–T42 |
+| Автоматическое обнаружение через RPC; hash появляется после обнаружения | Последовательный finalized scanner через PublicNode и Tenderly Sepolia; ручной ввод hash отсутствует | T16–T25, T40–T42 |
 | Экран с адресом, поручением, поступлениями и остатками | Один локальный экран; проверен browser E2E | T28–T32, `make test-browser` |
 | `0.01 ETH` по активному поручению → клиентский счёт | PASS в Sepolia; поручение закрыто | [Транзакция](https://sepolia.etherscan.io/tx/0x188e4bfe952bc964444f130f88df0a420d4cd0c055e7cf2642846f830341563d), блок `12427349` |
 | После закрытия поручения `0.02 ETH` → нераспознанные | PASS в Sepolia; клиентский остаток не изменился | [Транзакция](https://sepolia.etherscan.io/tx/0xfc4ba8414973891a52809fd5c08f87dbf2488fac805f15e555611bfe61786f07), блок `12427435` |
@@ -58,6 +58,8 @@ Go-сервис самостоятельно обнаруживает успеш
 | Проверка | Результат |
 |---|---|
 | `make check` | PASS, exit 0: format, module verify, vet, unit/race/fuzz, PostgreSQL integration/fault injection, synthetic E2E, recovery, security scanners, Docker build и SBOM |
+| `make verify-chain` | PASS, exit 0: 4 319 / 4 319 сохранённых finalized-блоков, anchor `12427130`, cursor snapshot `12431449` |
+| `make reconcile` | PASS: 2 депозита, 2 проводки, активы `0.03 ETH`, нулевые mismatch counters |
 | `make test-browser` | Последний завершённый прогон — PASS: UI activation/restart, viewport `390×844`, exact Wei, pagination, hostile fixture, stale-heartbeat gate, 0 console errors/warnings. Более поздний повтор после live-demo остановился до UI-тестов из-за недоступности публичного RPC-A; подробности — в `VERIFICATION.md`. |
 | `LEDGER_AUDIT_STRESS_BLOCKS=2000 make test-audit` | PASS, exit 0: 2 000 блоков / 16 000 депозитов, 7 801 согласованный snapshot, 31.758 с; 16 006 записей прочитаны без пропусков и повторов |
 | `LEDGER_AUDIT_SOAK_SECONDS=180 make test-soak` | PASS, exit 0: 180 секунд steady-state, 180 дополнительных блоков / 1 440 депозитов, 6 RPC outage/recovery циклов; bounded heap/goroutines/DB pools |
@@ -70,8 +72,8 @@ Go-сервис самостоятельно обнаруживает успеш
 ## Частичные проверки и остаточные риски
 
 - **T39 — PARTIAL.** Внутренний read-only review выполнен, замечания проверены и соответствующие регрессии добавлены. Внешняя независимая экспертиза, production controls и сертификация не проводились.
-- **T42 — PARTIAL.** Restart, replay, reconciliation и targeted verification трёх блоков live-сценария прошли. Три попытки полного `make verify-chain` прервались на недоступности исторических заголовков `rpc-b`; последняя остановилась на блоке `12427443`. Поэтому полный проход по сохранённому диапазону не заявляется как PASS.
-- **Runtime на момент финальной проверки:** `rpc-smoke` прошёл на текущем finalized-блоке `12430773`, но scanner оставался `DEGRADED` (`/readyz` HTTP 503) из-за недоступности исторического заголовка `rpc-b`. Cursor не изменился (`12427461`), `integrityError=null`; отдельный `reconcile` подтвердил оба депозита, обе проводки и нулевые mismatch counters. Данные не сбрасывались и не редактировались вручную.
+- **T42 — PASS после восстановления RPC-B.** Исторические запросы к dRPC периодически не возвращали заголовки; secondary endpoint переключён на Tenderly Sepolia, а read-only `verify-chain` получил bounded concurrency в 4 блока с последовательной проверкой chain continuity и PostgreSQL evidence. Полный диапазон завершён: 4 319/4 319 блоков от anchor `12427130` до cursor snapshot `12431449`.
+- **Runtime после восстановления:** `rpc-smoke` подтвердил finalized height `12431505` (`271` транзакция, receipts verified). Scanner `READY`, cursor `12431505`, `integrityError=null`; `/healthz` и `/readyz` — HTTP 200. `make reconcile`: 2 депозита, 2 проводки, `0.01 ETH` клиенту и `0.02 ETH` на нераспознанном счёте, активы `0.03 ETH`, все mismatch counters равны нулю. PostgreSQL volume, cursor и финансовые записи не сбрасывались и не редактировались вручную.
 
 Проект не покрывает mainnet, ERC-20, internal transfers/traces, gas accounting, withdrawals, автоматический reorg rollback, custody/MPC/HSM, KYC, удалённую многопользовательскую IAM и независимую consensus/light-client verification. Два RPC — доверительная модель, а не доказательство консенсуса. Сопоставление по адресу и сумме не идентифицирует плательщика. Это учебный MVP, а не production SLA или юридическая/регуляторная сертификация.
 

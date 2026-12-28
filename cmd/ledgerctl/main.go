@@ -171,24 +171,19 @@ func verifyChain(ctx context.Context, cfg config.Config) error {
 	if anchor.Hash != state.AnchorHash {
 		return fmt.Errorf("initial anchor mismatch at %d", state.AnchorNumber)
 	}
-	previous := state.AnchorHash
-	var verified uint64
-	for height := state.AnchorNumber + 1; height <= state.CursorNumber; height++ {
-		block, err := chainClient.VerifyBlock(ctx, height)
-		if err != nil {
-			return fmt.Errorf("verify block %d: %w", height, err)
-		}
-		if block.Header.ParentHash != previous {
-			return fmt.Errorf("parent hash mismatch at block %d", height)
-		}
-		if err := repo.VerifyStoredBlock(ctx, block); err != nil {
-			return err
-		}
-		previous = block.Header.Hash
-		verified++
-		if height == ^uint64(0) {
-			break
-		}
+	previous, verified, err := verifyChainRange(
+		ctx,
+		state.AnchorNumber+1,
+		state.CursorNumber,
+		state.AnchorHash,
+		chainClient.VerifyBlock,
+		repo.VerifyStoredBlock,
+		func(done, total, lastHeight uint64) {
+			fmt.Printf("verified %d/%d blocks through %d\n", done, total, lastHeight)
+		},
+	)
+	if err != nil {
+		return err
 	}
 	if previous != state.CursorHash {
 		return errors.New("verified chain range does not terminate at persisted cursor hash")

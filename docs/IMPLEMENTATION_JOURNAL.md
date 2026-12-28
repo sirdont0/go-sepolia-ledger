@@ -112,7 +112,7 @@
 5. Повторное применение двух блоков на изолированной копии PostgreSQL вернуло `replay`; snapshot, postings, order, cursor и audit count не изменились.
 6. После перезапуска приложение вернулось в `READY`; API сохранил те же transaction hashes, закрытое поручение и остатки. `make reconcile` подтвердил два депозита, две проводки и нулевые mismatch counters.
 
-**Ограничение приёмки.** Три попытки полного `make verify-chain` прервались из-за недоступности исторических заголовков `rpc-b` (последняя — блок `12427443`). `rpc-smoke` при этом подтвердил текущий finalized-блок `12430773`, а целевая повторная проверка трёх блоков сценария прошла; поэтому T42 остаётся PARTIAL, а не полный PASS. На момент финальной проверки scanner был `DEGRADED`, но `reconcile` подтвердил оба депозита/проводки и нулевые mismatch counters; cursor и БД вручную не менялись. Подробные hashes, receipts и суммы — в [`SEPOLIA_LIVE_RESULTS.md`](SEPOLIA_LIVE_RESULTS.md).
+**Историческое ограничение и восстановление 28 декабря.** Первые три полных `verify-chain` прогона прервались на временной недоступности исторических заголовков dRPC. Secondary RPC переключён на Tenderly Sepolia, а read-only `verify-chain` получил bounded concurrency в 4 блока с сохранением последовательной проверки parent chain и PostgreSQL evidence. Повторный полный проход завершился с exit 0: 4 319/4 319 блоков, anchor `12427130`, cursor snapshot `12431449`. Затем `rpc-smoke` подтвердил finalized height `12431505` (271 транзакция, receipts verified), scanner вернулся в `READY` на cursor `12431505`, `/readyz=200`, `integrityError=null`. Повторный `reconcile` подтвердил 2 депозита, 2 проводки, активы `0.03 ETH` и нулевые mismatch counters. Во время catch-up readiness временно закрывался и восстановился после догонки finalized head. T42 закрыт как PASS; cursor и финансовые данные вручную не менялись. Подробные hashes, receipts и суммы — в [`SEPOLIA_LIVE_RESULTS.md`](SEPOLIA_LIVE_RESULTS.md).
 
 ## Этап 8. GitHub-доставка и документация
 
@@ -127,5 +127,5 @@
 ## Что ещё не заявляется
 
 - Внешняя независимая экспертиза и production security controls не выполнены (T39 — PARTIAL).
-- Полный повторный `verify-chain` диапазона после live deposits не завершился из-за недоступности исторических заголовков `rpc-b`; targeted verification, replay, restart и reconciliation прошли (T42 — PARTIAL). На последнем runtime snapshot scanner был `DEGRADED`, но финансовый журнал прошёл reconciliation.
+- Полный повторный `verify-chain` диапазона после live deposits завершён успешно: 4 319/4 319 блоков (T42 — PASS). Единственное частичное направление — T39: внешняя независимая экспертиза и production security controls не проводились.
 - Проект не является production custody/depository, не реализует mainnet, ERC-20, internal transfers, gas accounting, withdrawals, automatic reorg rollback, MPC/HSM, KYC или независимую consensus/light-client verification.

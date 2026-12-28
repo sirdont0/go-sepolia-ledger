@@ -106,7 +106,7 @@ docker compose restart ledger
 - повторное чтение тех же блоков не создало дополнительных проводок;
 - `verify-chain` и `reconcile` завершились успешно.
 
-**Примечание к фактическому прогону 28 декабря 2026 г.** `make reconcile`, restart и targeted verification трёх блоков сценария прошли. Три попытки полного `make verify-chain` прервались из-за недоступности исторических заголовков `rpc-b` (последняя — блок `12427443`), хотя `rpc-smoke` подтвердил текущий finalized-блок `12430773`. На момент финальной проверки scanner был `DEGRADED` (`/readyz` HTTP 503), но `reconcile` подтвердил оба депозита, обе проводки и нулевые mismatch counters. Поэтому T42 отмечен как PARTIAL, а не как полный PASS. После восстановления RPC повтори `make verify-chain` и `make reconcile`; не сбрасывай cursor и не считай полный диапазон проверенным только по `rpc-smoke`.
+**Результат восстановления 28 декабря 2026 г.** После временной недоступности исторических заголовков dRPC secondary RPC переключён на Tenderly Sepolia. Полный `verify-chain` завершился с exit 0: 4 319/4 319 блоков, anchor `12427130`, cursor snapshot `12431449`. `rpc-smoke` подтвердил finalized height `12431505` (271 транзакция, receipts verified). Scanner вернулся в `READY` на cursor `12431505`, `/readyz` — HTTP 200, `integrityError=null`. Повторный `make reconcile` подтвердил 2 депозита, 2 проводки, активы `0.03 ETH` (`0.01 ETH` клиенту и `0.02 ETH` нераспознанных) и нулевые mismatch counters. T42 теперь PASS. Данные PostgreSQL и cursor не сбрасывались и вручную не изменялись.
 
 Для отчёта сохрани два публичных transaction hashes, ссылки на Sepolia Etherscan, номера блоков, статус receipt и скриншот итогового экрана. Не публикуй секреты или приватные данные кошелька.
 
