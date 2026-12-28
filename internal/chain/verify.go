@@ -17,7 +17,7 @@ import (
 	"github.com/ethereum/go-ethereum/params"
 	"github.com/ethereum/go-ethereum/rpc"
 	"github.com/ethereum/go-ethereum/trie"
-	"github.com/example/sepolia-ledger/internal/domain"
+	"github.com/sirdont0/sepolia-ledger/internal/domain"
 )
 
 var (

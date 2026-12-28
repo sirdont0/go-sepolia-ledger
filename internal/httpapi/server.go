@@ -21,8 +21,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/example/sepolia-ledger/internal/chain"
-	"github.com/example/sepolia-ledger/internal/postgres"
+	"github.com/sirdont0/sepolia-ledger/internal/chain"
+	"github.com/sirdont0/sepolia-ledger/internal/postgres"
 )
 
 //go:embed web/*

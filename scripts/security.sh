@@ -5,14 +5,17 @@ export GOTOOLCHAIN=go1.27.5 GOFLAGS=-buildvcs=false
 umask 077
 ./scripts/install-security-tools.sh
 mkdir -p .tools/reports .tools/build .tools/trivy-cache
-.tools/bin/staticcheck ./...
-.tools/bin/gosec -fmt=json -out=.tools/reports/gosec-final.json ./...
+# Keep generated scratch files in the ignored .tools/ directory out of source
+# analysis. The maintained Go packages live only under cmd/ and internal/.
+source_packages=(./cmd/... ./internal/...)
+.tools/bin/staticcheck "${source_packages[@]}"
+.tools/bin/gosec -fmt=json -out=.tools/reports/gosec-final.json "${source_packages[@]}"
 .tools/bin/gitleaks dir --config .gitleaks.toml --redact --no-banner --report-format json --report-path .tools/reports/gitleaks.json .
 # go/packages probes release tags with GO111MODULE=off. Resolve the real
 # pinned toolchain first so a launcher/shim cannot select an older language
 # version for that probe. Source scan and deployed binaries are both gates.
 export PATH="$(go env GOROOT)/bin:$PATH"
-.tools/bin/govulncheck ./... | tee .tools/reports/govulncheck-source.txt
+.tools/bin/govulncheck "${source_packages[@]}" | tee .tools/reports/govulncheck-source.txt
 # Trivy additionally checks the full dependency inventory, including unused symbols.
 for app in ledger ledgerctl; do
   go build -o ".tools/build/$app" "./cmd/$app"

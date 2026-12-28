@@ -16,8 +16,8 @@ import (
 	"github.com/ethereum/go-ethereum/core/types"
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/trie"
-	"github.com/example/sepolia-ledger/internal/domain"
 	"github.com/holiman/uint256"
+	"github.com/sirdont0/sepolia-ledger/internal/domain"
 )
 
 func TestSetCodeAuthorizationPolicy(t *testing.T) {

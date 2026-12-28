@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/example/sepolia-ledger/internal/chain"
-	"github.com/example/sepolia-ledger/internal/domain"
+	"github.com/sirdont0/sepolia-ledger/internal/chain"
+	"github.com/sirdont0/sepolia-ledger/internal/domain"
 )
 
 type fakeStore struct {

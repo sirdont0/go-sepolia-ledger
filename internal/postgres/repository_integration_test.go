@@ -10,10 +10,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/example/sepolia-ledger/internal/chain"
-	"github.com/example/sepolia-ledger/internal/domain"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/sirdont0/sepolia-ledger/internal/chain"
+	"github.com/sirdont0/sepolia-ledger/internal/domain"
 )
 
 func TestPostgresIntegration(t *testing.T) {

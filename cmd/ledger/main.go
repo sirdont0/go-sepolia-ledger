@@ -12,11 +12,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/example/sepolia-ledger/internal/chain"
-	"github.com/example/sepolia-ledger/internal/config"
-	"github.com/example/sepolia-ledger/internal/httpapi"
-	"github.com/example/sepolia-ledger/internal/postgres"
-	"github.com/example/sepolia-ledger/internal/scanner"
+	"github.com/sirdont0/sepolia-ledger/internal/chain"
+	"github.com/sirdont0/sepolia-ledger/internal/config"
+	"github.com/sirdont0/sepolia-ledger/internal/httpapi"
+	"github.com/sirdont0/sepolia-ledger/internal/postgres"
+	"github.com/sirdont0/sepolia-ledger/internal/scanner"
 )
 
 func main() {

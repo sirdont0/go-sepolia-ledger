@@ -28,12 +28,12 @@ import (
 	"github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/params"
 	"github.com/ethereum/go-ethereum/trie"
-	"github.com/example/sepolia-ledger/internal/chain"
-	"github.com/example/sepolia-ledger/internal/domain"
-	"github.com/example/sepolia-ledger/internal/httpapi"
-	"github.com/example/sepolia-ledger/internal/postgres"
-	"github.com/example/sepolia-ledger/internal/scanner"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/sirdont0/sepolia-ledger/internal/chain"
+	"github.com/sirdont0/sepolia-ledger/internal/domain"
+	"github.com/sirdont0/sepolia-ledger/internal/httpapi"
+	"github.com/sirdont0/sepolia-ledger/internal/postgres"
+	"github.com/sirdont0/sepolia-ledger/internal/scanner"
 )
 
 // This fixture exercises the actual JSON-RPC client and commitment verifier.

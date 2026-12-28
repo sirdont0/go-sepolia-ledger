@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/example/sepolia-ledger/internal/domain"
+	"github.com/sirdont0/sepolia-ledger/internal/domain"
 )
 
 const (

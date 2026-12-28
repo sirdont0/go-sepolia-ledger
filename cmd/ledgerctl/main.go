@@ -12,9 +12,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/example/sepolia-ledger/internal/chain"
-	"github.com/example/sepolia-ledger/internal/config"
-	"github.com/example/sepolia-ledger/internal/postgres"
+	"github.com/sirdont0/sepolia-ledger/internal/chain"
+	"github.com/sirdont0/sepolia-ledger/internal/config"
+	"github.com/sirdont0/sepolia-ledger/internal/postgres"
 )
 
 func main() {

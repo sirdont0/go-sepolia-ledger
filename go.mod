@@ -1,4 +1,4 @@
-module github.com/example/sepolia-ledger
+module github.com/sirdont0/sepolia-ledger
 
 go 1.27.0
 
