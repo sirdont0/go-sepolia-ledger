@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+.tools
+backups
+*.dump
+coverage.out
+coverage.html
+tmp
+README.md
+docs
+sbom.json
+.playwright-cli

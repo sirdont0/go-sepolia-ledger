@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated local-only artifacts; not source files or checked-in credentials"
+paths = [
+  '''(^|/)\.tools(/|$)''',
+  '''(^|/)backups(/|$)''',
+  '''(^|/)\.env$''',
+  '''(^|/)\.env\.[^/]+\.local$''',
+]

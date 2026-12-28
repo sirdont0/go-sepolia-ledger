@@ -1,0 +1,119 @@
+x-ledger-runtime-environment: &ledger_runtime_environment
+  LEDGER_RECEIVER: ${LEDGER_RECEIVER:?Run make setup RECEIVER=0x...}
+  LEDGER_RPC_URL_A: ${LEDGER_RPC_URL_A:-https://ethereum-sepolia-rpc.publicnode.com}
+  LEDGER_RPC_URL_B: ${LEDGER_RPC_URL_B:-https://sepolia.drpc.org}
+  LEDGER_LISTEN_ADDR: 0.0.0.0:8080
+  LEDGER_CONTAINER_MODE: "true"
+  LEDGER_POLL_INTERVAL: ${LEDGER_POLL_INTERVAL:-10s}
+  LEDGER_RPC_TIMEOUT: ${LEDGER_RPC_TIMEOUT:-10s}
+  DATABASE_SCANNER_URL: postgres://ledger_scanner:${SCANNER_DB_PASSWORD}@db:5432/${POSTGRES_DB:-sepolia_ledger}?sslmode=disable
+  DATABASE_API_URL: postgres://ledger_api:${API_DB_PASSWORD}@db:5432/${POSTGRES_DB:-sepolia_ledger}?sslmode=disable
+
+services:
+  db:
+    image: postgres:18.7-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run make setup RECEIVER=0x...}
+      POSTGRES_DB: ${POSTGRES_DB:-sepolia_ledger}
+      LEDGER_MIGRATOR_PASSWORD: ${LEDGER_MIGRATOR_PASSWORD:?Run make setup RECEIVER=0x...}
+      SCANNER_DB_PASSWORD: ${SCANNER_DB_PASSWORD:?Run make setup RECEIVER=0x...}
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?Run make setup RECEIVER=0x...}
+      RECONCILE_DB_PASSWORD: ${RECONCILE_DB_PASSWORD:?Run make setup RECEIVER=0x...}
+      BACKUP_DB_PASSWORD: ${BACKUP_DB_PASSWORD:?Run make setup RECEIVER=0x...}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      - ledger_data:/var/lib/postgresql
+      - ./scripts/01-create-roles.sh:/docker-entrypoint-initdb.d/01-create-roles.sh:ro
+    networks: [ledger_net]
+    restart: unless-stopped
+    stop_grace_period: 1m
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m,mode=1777
+      - /var/run/postgresql:rw,noexec,nosuid,size=8m,mode=3775
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username=\"$${POSTGRES_USER}\" --dbname=\"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 15s
+
+  bootstrap:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    entrypoint: ["/app/ledgerctl"]
+    command: ["bootstrap"]
+    environment:
+      <<: *ledger_runtime_environment
+      DATABASE_MIGRATOR_URL: postgres://ledger_migrator:${LEDGER_MIGRATOR_PASSWORD}@db:5432/${POSTGRES_DB:-sepolia_ledger}?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [ledger_net]
+    restart: "no"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,mode=1777
+
+  ledger:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment: *ledger_runtime_environment
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8080:8080"
+    networks: [ledger_net]
+    restart: unless-stopped
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    pids_limit: 100
+    mem_limit: 512m
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,mode=1777
+    healthcheck:
+      test: ["CMD", "/app/ledgerctl", "health"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+
+  reconcile:
+    profiles: ["operator"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    entrypoint: ["/app/ledgerctl"]
+    command: ["reconcile"]
+    environment:
+      LEDGER_RECEIVER: ${LEDGER_RECEIVER:?Run make setup RECEIVER=0x...}
+      DATABASE_RECONCILE_URL: postgres://ledger_reconcile:${RECONCILE_DB_PASSWORD}@db:5432/${POSTGRES_DB:-sepolia_ledger}?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [ledger_net]
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,mode=1777
+
+networks:
+  ledger_net:
+    driver: bridge
+
+volumes:
+  ledger_data:

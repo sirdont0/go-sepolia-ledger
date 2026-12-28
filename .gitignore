@@ -1,0 +1,11 @@
+.env
+.env.*.local
+.tools/
+backups/
+*.dump
+*.log
+coverage.out
+coverage.html
+sbom.json
+tmp/
+.playwright-cli/

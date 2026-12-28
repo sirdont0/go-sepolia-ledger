@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{.CSRF}}">
+  <meta name="color-scheme" content="light">
+  <title>Sepolia Ledger</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">EDUCATIONAL FINANCIAL LEDGER</p>
+        <h1>Sepolia Ledger</h1>
+        <p class="subtitle">Автоматическое обнаружение входящих ETH и двойная запись</p>
+      </div>
+      <div id="scanner-badge" class="badge badge-muted" role="status">Подключение…</div>
+    </header>
+
+    <section class="panel network-panel" aria-labelledby="network-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">NETWORK</p>
+          <h2 id="network-title">Ethereum Sepolia</h2>
+        </div>
+        <span class="chain-id">Chain ID 11155111</span>
+      </div>
+      <div class="address-row">
+        <div>
+          <span class="label">Адрес получателя</span>
+          <code id="receiver-address">—</code>
+        </div>
+        <button id="copy-address" class="button button-quiet" type="button" disabled>Копировать</button>
+      </div>
+      <div class="sync-grid">
+        <div><span class="label">Последний обработанный блок</span><strong id="cursor-height">—</strong></div>
+        <div><span class="label">Initial anchor</span><strong id="anchor-height">—</strong></div>
+        <div><span class="label">Состояние синхронизации</span><strong id="sync-state">—</strong></div>
+      </div>
+      <p id="integrity-error" class="error-text" hidden></p>
+    </section>
+
+    <section class="balance-grid" aria-label="Остатки счетов">
+      <article class="balance-card balance-client">
+        <span class="label">Счёт клиента</span>
+        <strong id="client-balance">0 ETH</strong>
+        <span class="account-code">LIABILITY_CLIENT</span>
+      </article>
+      <article class="balance-card balance-unrecognized">
+        <span class="label">Нераспознанные поступления</span>
+        <strong id="unrecognized-balance">0 ETH</strong>
+        <span class="account-code">LIABILITY_UNRECOGNIZED</span>
+      </article>
+      <article class="balance-card balance-total">
+        <span class="label">Всего признано активов</span>
+        <strong id="asset-balance">0 ETH</strong>
+        <span class="account-code">ASSET_SEPOLIA_ETH</span>
+      </article>
+    </section>
+
+    <section class="panel order-panel" aria-labelledby="order-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PAYMENT INSTRUCTION</p>
+          <h2 id="order-title">Учебное поручение</h2>
+        </div>
+        <span class="amount-pill">0.01 ETH</span>
+      </div>
+      <div class="order-content">
+        <div>
+          <strong id="order-status">Нет активного поручения</strong>
+          <p id="order-description" class="muted">Активируйте поручение перед первым переводом 0.01 ETH.</p>
+        </div>
+        <button id="activate-order" class="button button-primary" type="button" disabled>Активировать поручение</button>
+      </div>
+      <p id="action-message" class="action-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel deposits-panel" aria-labelledby="deposits-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ON-CHAIN HISTORY</p>
+          <h2 id="deposits-title">Обнаруженные поступления</h2>
+        </div>
+        <span id="deposit-count" class="count-pill">0</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Транзакция</th><th>Блок</th><th>Сумма</th><th>Учётный счёт</th></tr>
+          </thead>
+          <tbody id="deposits-body">
+            <tr><td colspan="4" class="empty-state">Поступлений пока нет</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="order-content"><button id="deposits-newest" class="button button-quiet" type="button" disabled>Последние</button><button id="deposits-older" class="button button-quiet" type="button" disabled>Ранее</button></div>
+      <p class="footnote">Хэш появляется только после проверки блока, receipt и атомарной записи в PostgreSQL.</p>
+    </section>
+
+    <footer class="footer">
+      <span>Только Sepolia test ETH · private keys не используются</span>
+      <span id="last-updated">Ожидание данных</span>
+    </footer>
+  </main>
+</body>
+</html>
