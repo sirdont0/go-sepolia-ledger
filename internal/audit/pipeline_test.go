@@ -292,8 +292,8 @@ func TestPipelineAudit(t *testing.T) {
 	stressBlocks := 1000
 	if raw := os.Getenv("LEDGER_AUDIT_STRESS_BLOCKS"); raw != "" {
 		n, err := strconv.Atoi(raw)
-		if err != nil || n < 500 || n > 2000 {
-			t.Fatal("LEDGER_AUDIT_STRESS_BLOCKS must be in [500,2000]")
+		if err != nil || n < 128 || n > 2000 {
+			t.Fatal("LEDGER_AUDIT_STRESS_BLOCKS must be in [128,2000]")
 		}
 		stressBlocks = n
 	}

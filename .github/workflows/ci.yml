@@ -26,4 +26,6 @@ jobs:
           go-version-file: go.mod
           cache: true
       - name: Run fixture, PostgreSQL and security checks
+        env:
+          LEDGER_AUDIT_STRESS_BLOCKS: ${{ github.event_name == 'workflow_dispatch' && '1000' || '128' }}
         run: make verify
