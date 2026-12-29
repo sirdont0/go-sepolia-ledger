@@ -12,7 +12,7 @@ Go-сервис, который автоматически обнаружива�
 | --- | --- |
 | Запуск | `make setup RECEIVER=0x…`, затем `make run` |
 | Проверка | `make verify` без live-переводов и RPC-ключей |
-| Документация | [Спецификация](FINAL_SPEC.md) · [Указатель](docs/README.md) |
+| Документация | [Короткая инструкция для проверки](docs/SUBMISSION.md) · [Спецификация](FINAL_SPEC.md) · [Указатель](docs/README.md) |
 
 **Модули:** [Go Authorization](https://github.com/sirdont0/go-authorization) · [Go MPC Signing](https://github.com/sirdont0/go-mpc-signing) · Go Sepolia Ledger
 

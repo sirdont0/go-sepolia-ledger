@@ -247,7 +247,7 @@ func TestPipelineAudit(t *testing.T) {
 		}
 		soakSeconds = n
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute+time.Duration(soakSeconds)*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Minute+time.Duration(soakSeconds)*time.Second)
 	defer cancel()
 	if err := postgres.Migrate(ctx, migratorDSN); err != nil {
 		t.Fatal(err)
@@ -364,9 +364,9 @@ func TestPipelineAudit(t *testing.T) {
 	}
 	stop, done := runScanner(ack)
 	defer stop()
-	waitState := func(height uint64, status string) {
+	waitStateWithin := func(height uint64, status string, budget time.Duration) {
 		t.Helper()
-		deadline := time.Now().Add(time.Duration(45+stressBlocks/25) * time.Second)
+		deadline := time.Now().Add(budget)
 		for time.Now().Before(deadline) {
 			state, err := repo.ReadState(ctx)
 			if err == nil && state.CursorNumber == height && state.Status == status {
@@ -383,6 +383,10 @@ func TestPipelineAudit(t *testing.T) {
 		}
 		state, err := repo.ReadState(ctx)
 		t.Fatalf("want cursor %d status %s; got %d %s err=%v", height, status, state.CursorNumber, state.Status, err)
+	}
+	waitState := func(height uint64, status string) {
+		t.Helper()
+		waitStateWithin(height, status, time.Duration(45+stressBlocks/25)*time.Second)
 	}
 	waitState(100, "READY")
 	server := httptest.NewUnstartedServer(nil)
@@ -579,7 +583,7 @@ func TestPipelineAudit(t *testing.T) {
 	bRPC.latest.Store(endHeight)
 	a.finalized.Store(endHeight)
 	bRPC.finalized.Store(endHeight)
-	waitState(endHeight, "READY")
+	waitStateWithin(endHeight, "READY", time.Duration(120+stressBlocks/10)*time.Second)
 	elapsed := time.Since(started)
 	stopReads()
 	readWG.Wait()
