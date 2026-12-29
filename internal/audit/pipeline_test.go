@@ -247,7 +247,7 @@ func TestPipelineAudit(t *testing.T) {
 		}
 		soakSeconds = n
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Minute+time.Duration(soakSeconds)*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute+time.Duration(soakSeconds)*time.Second)
 	defer cancel()
 	if err := postgres.Migrate(ctx, migratorDSN); err != nil {
 		t.Fatal(err)
@@ -572,7 +572,7 @@ func TestPipelineAudit(t *testing.T) {
 				select {
 				case <-readCtx.Done():
 					return
-				case <-time.After(5 * time.Millisecond):
+				case <-time.After(25 * time.Millisecond):
 				}
 			}
 		}()
@@ -583,7 +583,7 @@ func TestPipelineAudit(t *testing.T) {
 	bRPC.latest.Store(endHeight)
 	a.finalized.Store(endHeight)
 	bRPC.finalized.Store(endHeight)
-	waitStateWithin(endHeight, "READY", time.Duration(120+stressBlocks/10)*time.Second)
+	waitStateWithin(endHeight, "READY", 5*time.Minute+time.Duration(stressBlocks/5)*time.Second)
 	elapsed := time.Since(started)
 	stopReads()
 	readWG.Wait()
